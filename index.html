@@ -492,24 +492,6 @@
                         <img src="assets/images/logistics.png" alt="Logistics Recruitment" class="card-img">
                       </template>
                     </div>
-                    <script>
-                      function activateCarousel() {
-                        const isMobile = window.innerWidth <= 768;
-                        const track = document.querySelector('.carousel-track');
-                        const template = document.getElementById('carousel-duplicates');
-                    
-                        if (isMobile && track && template) {
-                          const clones = template.content.cloneNode(true);
-                          track.appendChild(clones);
-                        }
-                      }
-                    
-                      document.addEventListener('DOMContentLoaded', activateCarousel);
-                      window.addEventListener('resize', () => {
-                        // Optional: refresh on resize
-                        location.reload();
-                      });
-                    </script>
                     
                     </div>
                     <img
@@ -763,31 +745,39 @@
     ></script>
     <script>
       document.addEventListener("DOMContentLoaded", () => {
-        const isMobile = window.innerWidth <= 768;
-        if (!isMobile) return;
-
         const slider = document.querySelector(".bank_card-spline");
-        if (!slider) return;
+        const track = slider.querySelector(".carousel-track");
+        const firstCard = track.querySelector(".card-img");
+        const template = document.getElementById("carousel-duplicates");
+        const mobile = window.matchMedia("(max-width: 768px)");
+        const duplicates = Array.from(template.content.cloneNode(true).children);
+        let scrollTimer;
 
-        let scrollAmount = 0;
-        const images = slider.querySelectorAll("img");
-        if (images.length === 0) return;
-
-        const cardWidth = images[0].offsetWidth;
-        const gap = parseInt(getComputedStyle(slider).gap || 16, 10);
-
-        setInterval(() => {
-          scrollAmount += cardWidth + gap;
-
-          if (scrollAmount + slider.clientWidth >= slider.scrollWidth) {
-            scrollAmount = 0;
+        function updateCarousel() {
+          if (!mobile.matches) {
+            clearInterval(scrollTimer);
+            duplicates.forEach((card) => card.remove());
+            return;
           }
 
-          slider.scrollTo({
-            left: scrollAmount,
-            behavior: "smooth"
-          });
-        }, 3000); // change every 3 seconds
+          track.append(...duplicates);
+          let scrollAmount = 0;
+
+          scrollTimer = setInterval(() => {
+            const gap = parseInt(getComputedStyle(slider).gap || 16, 10);
+            scrollAmount += firstCard.offsetWidth + gap;
+
+            if (scrollAmount + slider.clientWidth >= slider.scrollWidth) {
+              scrollAmount = 0;
+            }
+
+            slider.scrollTo({ left: scrollAmount, behavior: "smooth" });
+          }, 3000);
+        }
+
+        // Mobile browser controls can resize the viewport height during scrolling.
+        mobile.addEventListener("change", updateCarousel);
+        updateCarousel();
       });
     </script>
   </body>
