@@ -478,21 +478,16 @@
                       class="bank_card-spline"
                       style="width: 100%; height: 100%; position: relative; display: flex; justify-content: center; align-items: center; gap: 2rem; z-index: 1;"
                     >
-                    <div class="carousel-wrapper">
-                      <div class="carousel-track" style="display: flex; justify-content: center; align-items: center; gap: 2rem; z-index: 1;">
-                        <img src="assets/images/construction.webp" alt="Construction Recruitment" class="card-img">
-                        <img src="assets/images/healthcare.png" alt="Healthcare Recruitment" class="card-img">
-                        <img src="assets/images/logistics.png" alt="Logistics Recruitment" class="card-img">
+                      <div class="carousel-wrapper">
+                        <div class="carousel-track" style="display: flex; justify-content: center; align-items: center; gap: var(--carousel-gap, 2rem); z-index: 1;">
+                          <img src="assets/images/construction.webp" alt="Construction Recruitment" class="card-img">
+                          <img src="assets/images/healthcare.png" alt="Healthcare Recruitment" class="card-img">
+                          <img src="assets/images/logistics.png" alt="Logistics Recruitment" class="card-img">
+                          <img src="assets/images/construction.webp" alt="" class="card-img carousel-duplicate">
+                          <img src="assets/images/healthcare.png" alt="" class="card-img carousel-duplicate">
+                          <img src="assets/images/logistics.png" alt="" class="card-img carousel-duplicate">
+                        </div>
                       </div>
-                    
-                      <!-- These will only be used on mobile -->
-                      <template id="carousel-duplicates" style="display: flex; justify-content: center; align-items: center; gap: 2rem; z-index: 1;">
-                        <img src="assets/images/construction.webp" alt="Construction Recruitment" class="card-img">
-                        <img src="assets/images/healthcare.png" alt="Healthcare Recruitment" class="card-img">
-                        <img src="assets/images/logistics.png" alt="Logistics Recruitment" class="card-img">
-                      </template>
-                    </div>
-                    
                     </div>
                     <img
                       src="assets/favicon/Bank-Card-Line.svg"
@@ -744,41 +739,12 @@
       type="text/javascript"
     ></script>
     <script>
-      document.addEventListener("DOMContentLoaded", () => {
-        const slider = document.querySelector(".bank_card-spline");
-        const track = slider.querySelector(".carousel-track");
-        const firstCard = track.querySelector(".card-img");
-        const template = document.getElementById("carousel-duplicates");
-        const mobile = window.matchMedia("(max-width: 768px)");
-        const duplicates = Array.from(template.content.cloneNode(true).children);
-        let scrollTimer;
-
-        function updateCarousel() {
-          if (!mobile.matches) {
-            clearInterval(scrollTimer);
-            duplicates.forEach((card) => card.remove());
-            return;
-          }
-
-          track.append(...duplicates);
-          let scrollAmount = 0;
-
-          scrollTimer = setInterval(() => {
-            const gap = parseInt(getComputedStyle(slider).gap || 16, 10);
-            scrollAmount += firstCard.offsetWidth + gap;
-
-            if (scrollAmount + slider.clientWidth >= slider.scrollWidth) {
-              scrollAmount = 0;
-            }
-
-            slider.scrollTo({ left: scrollAmount, behavior: "smooth" });
-          }, 3000);
-        }
-
-        // Mobile browser controls can resize the viewport height during scrolling.
-        mobile.addEventListener("change", updateCarousel);
-        updateCarousel();
-      });
+      const carousel = document.querySelector(".carousel-wrapper");
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(([entry]) => {
+          carousel.classList.toggle("carousel-offscreen", !entry.isIntersecting);
+        }).observe(carousel);
+      }
     </script>
   </body>
 </html>

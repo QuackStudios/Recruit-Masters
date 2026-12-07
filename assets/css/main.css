@@ -6437,6 +6437,51 @@ figcaption {
   }
 }
 
+.carousel-track > .carousel-duplicate {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .carousel-track {
+    --carousel-gap: 1rem;
+    /* Include the final gap so each copy takes up exactly half the track. */
+    padding-inline-end: var(--carousel-gap);
+  }
+
+  .carousel-track > .card-img {
+    width: min(80vw, 300px);
+    margin-right: 0;
+  }
+
+  .carousel-track > .carousel-duplicate {
+    display: block;
+  }
+
+  .carousel-offscreen > .carousel-track {
+    animation-play-state: paused;
+  }
+}
+
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .carousel-wrapper {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .carousel-track {
+    animation: none;
+    padding-inline-end: 0;
+  }
+
+  .carousel-track > .card-img {
+    scroll-snap-align: start;
+  }
+
+  .carousel-track > .carousel-duplicate {
+    display: none;
+  }
+}
+
 
 .job-details-wrapper {
   background-color: white;
